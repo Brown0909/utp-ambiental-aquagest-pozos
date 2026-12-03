@@ -10,11 +10,11 @@ export async function leerArchivo(file) {
   return { name: file.name, size: file.size, type: file.type, bytes: [...cabecera], url: URL.createObjectURL(file), file };
 }
 
-export function zonaArchivo(nombre, etiqueta, { accept, ayuda, requerido = false, extra = '' }) {
+export function zonaArchivo(nombre, etiqueta, { accept, ayuda, requerido = false, extra = '', camara = false }) {
   return html`<div class="campo" data-campo="${nombre}"><span class="campo-titulo">${etiqueta} ${requerido ? html`<span class="req" aria-hidden="true">*</span>` : ''}</span>
     <div class="zona-archivo" data-archivo="${nombre}">${icono('camara', 28)}
-      <strong>Arrastre un archivo o selecciónelo desde su dispositivo</strong><span class="chico">${ayuda}</span>
-      <input type="file" id="f-${nombre}" accept="${accept}" tabindex="-1" aria-describedby="err-${nombre}">
+      <strong>${camara ? 'Tome una foto o elija un archivo' : 'Arrastre un archivo o selecciónelo desde su dispositivo'}</strong><span class="chico">${ayuda}${camara ? ' · En el celular se abre la cámara trasera; en escritorio, el selector.' : ''}</span>
+      <input type="file" id="f-${nombre}" accept="${accept}"${camara ? raw(' capture="environment"') : ''} tabindex="-1" aria-describedby="err-${nombre}">
       <div class="fila" style="justify-content:center;margin-top:10px"><button type="button" class="btn btn-sec btn-chico" data-elegir>Seleccionar archivo</button>${raw(extra)}</div>
       <p class="archivo-info chico negrita" aria-live="polite"></p><img class="vista-foto" alt="Vista previa de la foto" hidden></div>
     <p class="error" id="err-${nombre}" role="alert"></p></div>`;

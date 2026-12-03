@@ -16,6 +16,7 @@ export function shell(ctx, { titulo, subtitulo = '', contenido }) {
   const u = store.usuario;
   const alertas = store.alertas().length;
   return html`<div class="shell">
+    <a class="saltar" href="#principal">Saltar al contenido principal</a>
     <aside class="lateral" id="lateral" aria-label="Menú principal">
       <a class="marca" href="#/panel">${logo()}<span><b>AquaGest</b><small>MIAMBIENTE</small></span></a>
       <nav aria-label="Pantallas"><ul class="menu">
@@ -30,7 +31,13 @@ export function shell(ctx, { titulo, subtitulo = '', contenido }) {
       <header class="encabezado">
         <div class="fila"><button type="button" class="btn-menu" data-abrir-menu aria-label="Abrir menú" aria-controls="lateral">${icono('menu')}</button>
           <div><h1 id="titulo-pagina">${titulo}</h1>${subtitulo ? html`<p class="sub">${subtitulo}</p>` : ''}</div></div>
-        <div class="encabezado-der"><span class="chip-fecha">${icono('calendario', 18)} ${fmtLong(store.ahora())}</span>
+        <div class="encabezado-der">
+          <form class="buscador-global" id="buscador-global" role="search" autocomplete="off">
+            <label class="oculto-visual" for="busqueda-global">Buscar puntos o muestras</label>
+            <div class="buscador-caja">${icono('buscar', 17)}<input id="busqueda-global" name="q" type="search" placeholder="Buscar punto o muestra…" aria-controls="resultados-global" aria-expanded="false"><button type="submit" class="btn-enlace">Buscar</button></div>
+            <div id="resultados-global" class="resultados-global" hidden aria-live="polite"></div>
+          </form>
+          <span class="chip-fecha">${icono('calendario', 18)} ${fmtLong(store.ahora())}</span>
           <a class="campana" href="#/panel" aria-label="Alertas operativas: ${alertas}">${icono('campana')}${alertas ? html`<span class="n">${alertas}</span>` : ''}</a></div>
       </header>
       <main class="contenido" id="principal" tabindex="-1">${contenido}</main>

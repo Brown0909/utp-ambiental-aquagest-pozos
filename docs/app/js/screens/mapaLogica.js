@@ -3,17 +3,31 @@ import { html, montar } from '../ui/dom.js';
 import { icono } from '../ui/icons.js';
 import { capturarUbicacion } from '../ui/gps.js';
 import { coordTexto, profundidadTexto, insigniaMuestra } from '../ui/formato.js';
+import { leer } from '../ui/forms.js';
 import { fmtDate } from '../core/dates.js';
+import { distanciaMetros } from '../core/geo.js';
 
 export const ESTADOS_MAPA = [['cumple', 'Cumple · revisión confirmada'], ['no_cumple', 'No cumple · revisión confirmada'], ['pendiente', 'Pendiente de laboratorio / revisión técnica'], ['sin_criterio', 'Revisión confirmada · sin criterio'], ['sin_muestras', 'Sin muestras']];
 const TEXTO = Object.fromEntries(ESTADOS_MAPA);
 const filtros = { tipoRegistro: '', tipoAgua: '', estado: '', desde: '' };   // se conservan durante la visita
+const AGRUPAR_METROS = 5000;   // RF-167: puntos a menos de 5 km se muestran como un grupo estable
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/** Agrupa por cercanía real, sin depender de plugins ni del zoom (resultado estable). */
+function agrupar(datos) {
+  const grupos = [];
+  for (const x of datos) {
+    const g = grupos.find((grupo) => distanciaMetros(grupo[0].punto, x.punto) <= AGRUPAR_METROS);
+    if (g) g.push(x); else grupos.push([x]);
+  }
+  return grupos;
+}
 
 export function enlazarMapa(raiz, ctx) {
   const { store } = ctx;
   const L = window.L;
   const form = raiz.querySelector('#filtros');
-  Object.entries(filtros).forEach(([k, v]) => { form[k].value = v; });
+  Object.entries(filtros).forEach(([k, v]) => { form[k].value = k === 'desde' && v ? fmtDate(v) : v; });
   const map = L.map(raiz.querySelector('#mapa'), { scrollWheelZoom: false }).setView([8.55, -80.1], 7);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' })
     .addTo(map).once('tileerror', () => { raiz.querySelector('#aviso-mapa').textContent = 'No se cargaron las teselas del mapa (¿sin internet?). Los puntos se muestran igual.'; });
@@ -37,10 +51,23 @@ export function enlazarMapa(raiz, ctx) {
     marcas.clearLayers();
     datos = store.puntosParaMapa(filtros);
     const limites = [];
-    for (const x of datos) {
-      const icono_ = L.divIcon({ className: 'pin-caja', iconSize: [34, 34], iconAnchor: [17, 17], html: `<span class="pin c-${x.estado}${x.reciente ? ' reciente' : ''}${x.punto.tipo === 'Pozo' ? ' pozo' : ''}"></span>` });
-      L.marker([x.punto.lat, x.punto.lng], { icon: icono_, keyboard: true, title: `${x.punto.id} · ${x.punto.nombre} · ${TEXTO[x.estado]}`, alt: x.punto.nombre }).addTo(marcas).on('click', () => elegir(x));
-      limites.push([x.punto.lat, x.punto.lng]);
+    for (const grupo of agrupar(datos)) {
+      if (grupo.length === 1) {
+        const x = grupo[0];
+        const icono_ = L.divIcon({ className: 'pin-caja', iconSize: [34, 34], iconAnchor: [17, 17], html: `<span class="pin c-${x.estado}${x.reciente ? ' reciente' : ''}${x.punto.tipo === 'Pozo' ? ' pozo' : ''}"></span>` });
+        L.marker([x.punto.lat, x.punto.lng], { icon: icono_, keyboard: true, title: `${x.punto.id} · ${x.punto.nombre} · ${TEXTO[x.estado]}`, alt: x.punto.nombre }).addTo(marcas)
+          .bindPopup(`<strong>${esc(x.punto.id)} · ${esc(x.punto.nombre)}</strong><br>${esc(TEXTO[x.estado])}<br><a href="#/puntos/${esc(x.punto.id)}">Ver ficha del ${x.punto.tipo === 'Pozo' ? 'pozo' : 'punto'}</a>`)
+          .on('click', () => elegir(x));
+        limites.push([x.punto.lat, x.punto.lng]);
+      } else {
+        const lat = grupo.reduce((s, x) => s + x.punto.lat, 0) / grupo.length;
+        const lng = grupo.reduce((s, x) => s + x.punto.lng, 0) / grupo.length;
+        const icono_ = L.divIcon({ className: 'pin-caja', iconSize: [40, 40], iconAnchor: [20, 20], html: `<span class="pin-grupo" aria-hidden="true">${grupo.length}</span>` });
+        const items = grupo.map((x) => `<li><a href="#/puntos/${esc(x.punto.id)}">${esc(x.punto.id)} · ${esc(x.punto.nombre)}</a> <span class="chico">${esc(TEXTO[x.estado].split(' · ')[0])}</span></li>`).join('');
+        L.marker([lat, lng], { icon: icono_, keyboard: true, title: `${grupo.length} puntos cercanos`, alt: `Grupo de ${grupo.length} puntos` }).addTo(marcas)
+          .bindPopup(`<strong>${grupo.length} puntos cercanos</strong><ul class="popup-grupo">${items}</ul>`);
+        grupo.forEach((x) => limites.push([x.punto.lat, x.punto.lng]));
+      }
     }
     if (limites.length) map.fitBounds(limites, { padding: [40, 40], maxZoom: 11 });
     elegir(datos.find((x) => x.punto.id === elegido) ?? null);
@@ -50,7 +77,7 @@ export function enlazarMapa(raiz, ctx) {
   };
 
   form.addEventListener('submit', (e) => e.preventDefault());
-  form.addEventListener('change', () => { Object.keys(filtros).forEach((k) => { filtros[k] = form[k].value; }); pintar(); });
+  form.addEventListener('change', () => { const v = leer(form); Object.keys(filtros).forEach((k) => { filtros[k] = v[k] ?? ''; }); pintar(); });
   raiz.querySelector('#lista').addEventListener('click', (e) => {
     const b = e.target.closest('[data-punto]');
     const x = b && datos.find((d) => d.punto.id === b.dataset.punto);

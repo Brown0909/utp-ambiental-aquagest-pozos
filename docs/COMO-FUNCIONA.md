@@ -144,3 +144,31 @@
 | *verificación por contenido / firma de archivo* | Mirar la «cédula» del archivo por dentro, no el nombre que trae |
 | *path traversal (`../`)* | Intentar escaparse de la carpeta con una ruta trucada; aquí se bloquea |
 | *nosniff* | Orden al navegador: «trata esto como lo que el servidor dice, no adivines» |
+
+## 30-nov-2026 — Notas, estratigrafía y lluvia ACP (Specs 006, 007 y 008)
+
+### 🧒 Cómo funciona por dentro
+
+1. **Qué problema resuelve.** La entrega anterior ya registraba muestras y las evaluaba, pero faltaba guardar lo que el técnico ve en campo (una nota, el perfil del pozo) y faltaba una lluvia medida en tierra para el área del Canal. Ahora la app tiene una **bitácora por muestra**, un **perfil de capas por pozo** y puede **importar la lluvia diaria de AQUARIUS ACP**. También se pulió el uso diario: borradores, duplicar, buscar, ordenar, exportar lo seleccionado y filtrar el panel por fechas.
+2. **Las notas son una libreta que solo crece.** Cada nota guarda su texto, quién la escribió y cuándo. No hay botón de editar ni de borrar: si hay que corregir algo, se agrega otra nota que lo aclare. El Técnico y el Administrador escriben; el Laboratorio las lee. La nota se ve en el detalle, en el historial y en el PDF/Excel de la muestra.
+3. **La estratigrafía es un archivo de versiones.** Cada guardado del perfil crea una **versión nueva** con sus capas (`desde`, `hasta`, `material`, `descripción`, color y fuente) y conserva las anteriores. El portero revisa que las capas no se solapen y que no pasen la profundidad del pozo; si algo falla, no guarda nada y explica dónde está el choque. Solo el Administrador o quien creó el pozo puede editarla; los demás la ven como una columna de colores y una tabla accesible.
+4. **AQUARIUS se usa como un portal, no como una API.** La app **abre el portal público en otra pestaña** para que usted descargue el CSV; no hace `fetch` a AQUARIUS, no pide credenciales y no cambia el CSP. Luego usted sube ese CSV y la app verifica la estación, la unidad (mm) y las fechas. Los días que ya existían **se conservan**: una importación nunca pisa lo que ya estaba guardado.
+5. **La lluvia tiene jerarquía y etiqueta.** Para un mes, la app prefiere la medición ACP; si no hay, IMHPA; si no, NASA POWER; y si no, el registro manual. La tabla mensual muestra **la fuente de cada mes**. Un mes ACP **parcial** (el mes en curso) se marca «Parcial» y queda fuera de los totales anuales y de la correlación, para no comparar un mes a medias con meses completos.
+6. **La cobertura se dice de frente.** Solo se ofrecen cinco estaciones ACP verificadas: ALA, BUA, FAA, GAT y ARC. Si la más cercana está a **20 km o más**, sale una advertencia; si está demasiado lejos, la app dice **«Sin cobertura ACP»** y propone el histórico manual (IMHPA, NASA POWER u otra fuente). No se asigna una estación lejana como si representara al pozo. BURA no se ofrece porque no es ACP.
+7. **La lluvia de la muestra se puede prellenar.** En «Registrar muestra», el botón «Usar lluvia AQUARIUS» propone los totales de las ventanas completas de 24, 48 y 72 horas y 7 días. Solo llena ventanas completas y **nunca sobrescribe un valor escrito a mano**: si ya hay un número, pide confirmación.
+8. **El borrador evita perder el trabajo.** Mientras se llena una muestra, la app guarda un borrador en la pestaña, separado por usuario. Si se recarga o se cierra sin querer, al volver aparece «Borrador recuperado» con la opción de descartarlo. Al guardar la muestra, el borrador se limpia. Si además se pidió «Duplicar última muestra», los datos copiados mandan sobre el borrador viejo.
+9. **Buscar, ordenar y exportar lo justo.** El historial permite buscar por folio, pozo, comunidad, tipo u objetivo (sin importar tildes), ordenar por fecha, folio o pozo, y elegir varias muestras con casillas para descargar **solo esas** en PDF o Excel. El panel tiene un rango de fechas y cada indicador lleva a la lista ya filtrada. El buscador del encabezado encuentra pozos y muestras desde cualquier pantalla.
+10. **Detalles de accesibilidad y campo.** Hay un enlace «Saltar al contenido principal», los errores de un formulario se resumen arriba con enlaces a cada campo, las secciones largas de «Registrar muestra» se pueden plegar, las acciones quedan fijas en el celular, la foto se puede tomar con la cámara trasera y el mapa agrupa los puntos que están a menos de 5 km para que no se tapen.
+11. **Qué pasa si falla y qué lo vigila.** **231 pruebas automáticas** (`npm test`) pasan. Las nuevas cubren notas, estratigrafía, fechas `dd/mm/aaaa`, CSV de AQUARIUS, borradores, duplicar, búsqueda/orden/paginación, selección y rango del panel. Además se recorrió en el navegador: nota agregada, versión de estratigrafía guardada, CSV ACP importado, borrador recuperado y descartado, búsqueda global y mapa agrupado.
+12. **Antes era así, ahora es así.** Antes la lluvia solo se podía escribir a mano o estimar con NASA POWER, y el informe decía que «no pudimos resolver la lluvia por ubicación». Ahora, para el área del Canal, hay una fuente medida en tierra (ACP) integrada sin romper el modo demostración de GitHub Pages ni el servidor local.
+
+### Glosario (continuación)
+
+| Palabra técnica | Comparación |
+|---|---|
+| *append-only* | Una libreta donde solo se escribe al final; no se arrancan hojas |
+| *estratigrafía* | Las capas de un pastel visto de lado: arena, arcilla, grava |
+| *versión* | Una foto del perfil en un momento; las fotos viejas se guardan |
+| *CSV* | Una tabla sencilla en texto, con filas separadas por punto y coma |
+| *mes parcial* | Un mes que todavía no termina; no se compara con meses completos |
+| *borrador* | Un papel de borrador que se guarda solo y se tira al pasar en limpio |

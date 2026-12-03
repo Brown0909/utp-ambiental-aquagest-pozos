@@ -77,7 +77,7 @@ export function personName(v) {
   return /^[\p{L}][\p{L}.'’ -]{1,39}$/u.test(clean(v)) ? null : 'Use solo letras (de 2 a 40).';
 }
 
-export const dateField = (v) => (isBlank(v) ? null : isRealDate(v) ? null : 'Escriba un día real del calendario.');
+export const dateField = (v) => (isBlank(v) ? null : isRealDate(v) ? null : 'Escriba un día real del calendario (dd/mm/aaaa).');
 export const timeField = (v) => (isBlank(v) ? null : isRealTime(v) ? null : 'Escriba una hora válida (HH:MM).');
 
 /** Que el instante no sea posterior a «ahora». */

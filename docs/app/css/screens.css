@@ -46,6 +46,23 @@
 .pin { display: block; width: 24px; height: 24px; margin: 5px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .4); position: relative; }
 .pin.reciente { box-shadow: 0 0 0 4px rgba(15, 60, 95, .45), 0 2px 6px rgba(0, 0, 0, .4); }
 .pin.pozo::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: #fff; }
+/* RF-167: grupo de puntos cercanos; el número también va en el título accesible del marcador. */
+.pin-grupo { display: flex; width: 36px; height: 36px; margin: 2px; align-items: center; justify-content: center; border-radius: 50%; background: var(--marino); color: #fff; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .45); font-weight: 800; font-size: 14px; }
+.popup-grupo { margin: 6px 0 0; padding-left: 18px; max-height: 180px; overflow: auto; }
 .leyenda-lista { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; font-size: 13px; }
 .aro { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(15, 60, 95, .55); margin-right: 6px; vertical-align: -1px; }
 @media (max-width: 520px) { .mapa { height: 340px; } }
+
+/* Bitácora de notas (RF-112 a RF-116) */
+.notas { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.notas li { border-left: 3px solid var(--primario); background: #f6f9fc; border-radius: 0 10px 10px 0; padding: 10px 12px; }
+.notas li p { margin: 0 0 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Estratigrafía del pozo (RF-117 a RF-123) */
+.perfil-caja { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+.perfil { width: 76px; height: 260px; display: flex; flex-direction: column; border: 1px solid var(--borde); border-radius: 6px; overflow: hidden; background: #cbd5e1; }
+.perfil-capa { min-height: 3px; }
+.tabla-capas { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tabla-capas th, .tabla-capas td { border-bottom: 1px solid var(--borde); padding: 7px 8px; text-align: left; vertical-align: top; }
+.tabla-capas input, .tabla-capas textarea { width: 100%; min-width: 64px; }
+.muestra-color { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(0, 0, 0, .25); vertical-align: -2px; }

@@ -8,6 +8,7 @@ import { analizarHash, resolver } from './ui/router.js';
 import { shell } from './ui/layout.js';
 import { aviso } from './ui/avisos.js';
 import { icono } from './ui/icons.js';
+import { fmtDate } from './core/dates.js';
 
 const raiz = document.getElementById('app');
 let limpiarPantalla = null;
@@ -34,6 +35,69 @@ export function navegar(ruta) {
 const ctx = { store, ruta: '', params: {}, consulta: new URLSearchParams(), navegar, rerender: () => pintar(), aviso };
 
 function enlazarMarco() {
+  raiz.querySelector('.saltar')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    const principal = raiz.querySelector('#principal');
+    principal?.focus();
+    principal?.scrollIntoView({ block: 'start' });
+  });
+
+  // RF-166: buscador global de puntos y muestras, solo sobre lo que la sesión ya puede ver.
+  const buscador = raiz.querySelector('#buscador-global');
+  if (buscador) {
+    const campo = buscador.querySelector('#busqueda-global');
+    const caja = buscador.querySelector('#resultados-global');
+    const normal = (s) => String(s ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+    const cerrarResultados = () => { caja.hidden = true; campo.setAttribute('aria-expanded', 'false'); };
+    let temporizador = null;
+    const pintarResultados = () => {
+      const q = normal(campo.value.trim());
+      if (q.length < 2) { cerrarResultados(); return; }
+      const puntos = store.data.puntos.filter((p) => normal(`${p.id} ${p.nombre} ${p.comunidad}`).includes(q)).slice(0, 5);
+      const muestras = store.data.muestras.filter((m) => {
+        const p = store.puntoPorId(m.puntoId);
+        return normal(`${m.folio} ${m.puntoId} ${p?.nombre ?? ''} ${p?.comunidad ?? ''}`).includes(q);
+      }).slice(0, 5);
+      caja.replaceChildren();
+      if (!puntos.length && !muestras.length) {
+        const vacio = document.createElement('p');
+        vacio.className = 'vacio';
+        vacio.textContent = 'No se encontraron puntos ni muestras.';
+        caja.append(vacio);
+      }
+      const grupo = (titulo, items) => {
+        if (!items.length) return;
+        const h = document.createElement('p');
+        h.className = 'chico negrita';
+        h.textContent = titulo;
+        const ul = document.createElement('ul');
+        items.forEach(({ href, texto }) => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = href;
+          a.textContent = texto;
+          li.append(a);
+          ul.append(li);
+        });
+        caja.append(h, ul);
+      };
+      grupo('Pozos y puntos', puntos.map((p) => ({ href: `#/puntos/${p.id}`, texto: `${p.id} · ${p.nombre} · ${p.comunidad}` })));
+      grupo('Muestras', muestras.map((m) => ({ href: `#/muestras/${m.folio}`, texto: `${m.folio} · ${store.puntoPorId(m.puntoId)?.nombre ?? m.puntoId} · ${fmtDate(m.fechaHora)}` })));
+      caja.hidden = false;
+      campo.setAttribute('aria-expanded', 'true');
+    };
+    campo.addEventListener('input', () => { clearTimeout(temporizador); temporizador = setTimeout(pintarResultados, 180); });
+    campo.addEventListener('keydown', (e) => { if (e.key === 'Escape') { cerrarResultados(); } });
+    buscador.addEventListener('focusout', (e) => { if (!buscador.contains(e.relatedTarget)) cerrarResultados(); });
+    buscador.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = campo.value.trim();
+      if (!q) { pintarResultados(); return; }
+      cerrarResultados();
+      navegar(`historial?texto=${encodeURIComponent(q)}`);
+    });
+  }
+
   const cerrar = () => document.body.classList.remove('menu-abierto');
   raiz.querySelector('[data-abrir-menu]')?.addEventListener('click', () => document.body.classList.add('menu-abierto'));
   raiz.querySelector('[data-cerrar-menu]')?.addEventListener('click', cerrar);

@@ -1,6 +1,6 @@
 // Láminas 13 y 27 — Mapa de puntos y pozos (RF-63, RF-64). Leaflet + OpenStreetMap; los marcadores son propios (divIcon).
 import { html } from '../ui/dom.js';
-import { entrada, selector } from '../ui/forms.js';
+import { entradaFecha, selector } from '../ui/forms.js';
 import { icono } from '../ui/icons.js';
 import { TIPOS_AGUA } from '../core/normativa.js';
 import { ESTADOS_MAPA, enlazarMapa } from './mapaLogica.js';
@@ -9,7 +9,7 @@ export default function mapa(ctx) {
   const contenido = html`
     <section class="tarjeta"><h2>Filtros del mapa</h2><form id="filtros" novalidate class="rejilla rejilla-4" style="margin-top:12px">
       ${selector('tipoRegistro', 'Tipo de registro', ['Punto', 'Pozo'], { vacio: 'Todos' })}${selector('tipoAgua', 'Tipo de agua', TIPOS_AGUA, { vacio: 'Todos' })}
-      ${selector('estado', 'Estado', ESTADOS_MAPA.map(([v, e]) => ({ valor: v, etiqueta: e })), { vacio: 'Todos' })}${entrada('desde', 'Última muestra desde', { tipo: 'date' })}</form></section>
+      ${selector('estado', 'Estado', ESTADOS_MAPA.map(([v, e]) => ({ valor: v, etiqueta: e })), { vacio: 'Todos' })}${entradaFecha('desde', 'Última muestra desde')}</form></section>
     <div class="rejilla dos-col" style="margin-top:16px"><section class="tarjeta" style="margin:0;padding:12px"><div id="mapa" class="mapa" role="region" aria-label="Mapa de puntos y pozos"></div>
       <div class="fila fila-entre" style="margin-top:10px"><span class="chico suave" id="aviso-mapa" role="status"></span><span class="fila"><span class="chico suave" id="estado-gps" role="status"></span><button type="button" class="btn btn-neutro btn-chico" id="mi-ubicacion">${icono('navegar', 16)} Mi ubicación</button></span></div></section>
       <section class="tarjeta" style="margin:0"><div id="panel-punto"></div>

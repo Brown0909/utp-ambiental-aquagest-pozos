@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AquaGest + Pozos — UTP Ingeniería Ambiental</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230a76bb' d='M12 2s7 8 7 13a7 7 0 1 1-14 0C5 10 12 2 12 2z'/%3E%3C/svg%3E">
 <style>
   :root{
-    --bg:#f7faf9; --ink:#12312b; --accent:#1a3c34; --accent2:#2e6b5e;
+    --bg:#f7faf9; --ink:#12312b; --accent:#1a3c34; --accent2:#2e6b5e; --header:#1a3c34;
     --card:#ffffff; --border:#dce8e4; --muted:#5b6b67;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);
     font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.5}
-  header{background:var(--accent);color:#fff;padding:48px 20px 40px}
+  header{background:var(--header);color:#fff;padding:48px 20px 40px}
   header .wrap{max-width:980px;margin:0 auto}
   header p.kicker{text-transform:uppercase;letter-spacing:.08em;font-size:12px;opacity:.8;margin:0 0 8px}
   header h1{margin:0 0 12px;font-size:clamp(24px,4vw,36px)}
@@ -44,10 +45,12 @@
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
       --bg:#0f1613; --ink:#e7f2ee; --card:#152420; --border:#21332d; --muted:#9db3ac;
+      --accent:#e7f2ee; --accent2:#9fe0ca; --header:#0b211c;
     }
   }
   :root[data-theme="dark"]{
     --bg:#0f1613; --ink:#e7f2ee; --card:#152420; --border:#21332d; --muted:#9db3ac;
+    --accent:#e7f2ee; --accent2:#9fe0ca; --header:#0b211c;
   }
 </style>
 </head>
@@ -63,7 +66,7 @@
     <span class="badge">Propuesta conceptual</span>
     <span class="badge">Proyecto universitario</span>
     <div style="margin-top:18px">
-      <a href="app/index.html#/acceso" style="display:inline-block;background:#fff;color:var(--accent);
+      <a href="app/index.html#/acceso" style="display:inline-block;background:#fff;color:var(--header);
         font-weight:700;padding:10px 18px;border-radius:8px;text-decoration:none;font-size:14px">
         ▶ Abrir demo interactiva
       </a>
@@ -76,8 +79,11 @@
   <section>
     <div class="note">
       Esta página presenta el <strong>diseño de interfaz</strong> del proyecto y una
-      <a href="app/index.html#/acceso">aplicación usable</a> con las 17 pantallas (sin base de datos real: los datos viven en la pestaña y se reinician al recargar — ver <code>spec 002</code>).
-      Es una propuesta conceptual para revisar con el grupo, no un sistema en producción.
+      <a href="app/index.html#/acceso">aplicación usable</a>. La app funciona de dos maneras: en
+      <strong>GitHub Pages</strong> (este enlace) corre en modo demostración, con datos de ejemplo que viven en la pestaña y
+      se reinician al recargar; con <code>npm start</code> corre en un <strong>servidor local</strong> que guarda todo en una
+      base de datos SQLite (ver el README). Es una propuesta conceptual para revisar con el grupo, no un sistema en producción.
+      La versión del <strong>30-nov-2026</strong> agrega notas, estratigrafía, lluvia ACP y mejoras de uso; las <strong>231 pruebas automáticas</strong> pasan con <code>npm test</code>.
     </div>
   </section>
 
@@ -119,8 +125,15 @@
     <div class="cards">
       <div class="card">
         <h3>App usable (Spec 002)</h3>
-        <p>La app funcionando: las 27 láminas son 17 pantallas usables (escritorio y celular), con roles, validaciones y exportación a PDF/Excel. Sin base de datos real.</p>
+        <p>La app funcionando: las 27 láminas son 17 pantallas usables (escritorio y celular), con roles, validaciones y exportación a PDF/Excel. En GitHub Pages corre en modo demostración; con <code>npm start</code> guarda los datos en SQLite.</p>
         <a class="btn" href="app/index.html#/acceso">Abrir la app →</a>
+      </div>
+      <div class="card">
+        <h3>Notas, estratigrafía y lluvia ACP (Specs 006–008)</h3>
+        <p>La entrega del 30-nov-2026: bitácora de notas por muestra, perfil de capas versionado por pozo,
+          importación de lluvia medida de AQUARIUS ACP y mejoras de uso diario (borradores, duplicar, búsqueda,
+          orden, selección para exportar, rango de fechas en el panel, buscador global y mapa agrupado).</p>
+        <a class="btn" href="https://github.com/Brown0909/utp-ambiental-aquagest-pozos/blob/main/spec/007-lluvia-aquarius-acp/spec.md">Ver spec 007 →</a>
       </div>
       <div class="card">
         <h3>Constitución del proyecto</h3>
@@ -142,6 +155,12 @@
         <h3>Tareas de implementación</h3>
         <p>El plan dividido en pasos concretos, cada uno con su prueba.</p>
         <a class="btn" href="https://github.com/Brown0909/utp-ambiental-aquagest-pozos/blob/main/spec/002-app-completa-miambiente/tasks.md">Ver tasks.md →</a>
+      </div>
+      <div class="card">
+        <h3>Informe de entrega (30-nov-2026)</h3>
+        <p>Qué se agregó en las specs 006–008, cómo se verificó (231 pruebas, Lighthouse 100/100/100),
+          límites de cobertura ACP y decisiones que se mantienen.</p>
+        <a class="btn" href="INFORME-ENTREGA-2026-11-30.md">Leer el informe →</a>
       </div>
       <div class="card">
         <h3>Documento de integración</h3>

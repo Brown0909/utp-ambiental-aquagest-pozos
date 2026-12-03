@@ -1,0 +1,84 @@
+AquaGest + Módulo de Pozos — entrega del 30-nov-2026
+====================================================
+
+Esta carpeta es la versión final para probar en su computadora. No necesita
+cuentas, internet ni instalar paquetes: solo Node.js.
+
+QUÉ HACE FALTA
+--------------
+Node.js 22.13 o más nuevo. Para comprobarlo, abra una terminal y escriba:
+
+    node --version
+
+Si no sale un número o sale uno menor a 22.13, instálelo desde https://nodejs.org
+(botón «LTS») y vuelva a abrir la terminal.
+
+CÓMO ENCENDERLA (2 minutos)
+---------------------------
+1. Descomprima este ZIP en una carpeta.
+2. Abra una terminal DENTRO de esta carpeta (la que tiene package.json).
+3. Escriba:
+
+       npm start
+
+   Si Windows dice que no puede ejecutar npm.ps1 por la política de scripts,
+   use esta alternativa (funciona igual):
+
+       node server/index.js
+
+4. Cuando aparezca «Entre desde este computador», abra en el navegador:
+
+       http://localhost:3000/app/
+
+5. Para apagarla, vuelva a la terminal y presione Ctrl + C.
+
+USUARIOS DE DEMOSTRACIÓN (clave: Aqua2026!)
+-------------------------------------------
+    Técnico:        carlos.chen@miambiente.gob.pa
+    Laboratorio:    ana.rodriguez@miambiente.gob.pa
+    Administrador:  maria.castillo@miambiente.gob.pa
+
+Los botones «Entrar como Técnico / Laboratorio / Administrador» de la pantalla
+de acceso llenan el correo y la clave por usted.
+
+QUÉ PROBAR PRIMERO
+------------------
+- Notas: Historial y reportes → AG-2026-081 → agregue una nota.
+- Estratigrafía: Puntos y pozos → PZ-018 → «Registrar nueva versión».
+- Lluvia ACP: PZ-018 → descargue el CSV de FAA desde el portal y súbalo.
+  (Necesita internet solo para esa descarga; la app no llama a AQUARIUS.)
+- Borrador: empiece una muestra, recargue la página y recupere el borrador.
+- Historial: busque «alajuela», ordene, seleccione varias y exporte el PDF.
+- Panel: aplique un rango de fechas y pulse un indicador.
+
+La guía completa, con capturas y pasos, está en:
+
+    docs/GUIA-PARA-ALEX.md
+    docs/GUIA-PRUEBA-EN-PAREJA.md
+
+DÓNDE QUEDAN LOS DATOS
+----------------------
+Con «npm start» todo se guarda en:
+
+    data/aquagest.db
+    data/archivos/        (fotos y certificados)
+
+Esta carpeta NO trae base de datos: se crea sola con los datos de ejemplo la
+primera vez que enciende el servidor. Para respaldar o mover los datos hay que
+copiar el archivo Y la carpeta de archivos.
+
+MODO DEMOSTRACIÓN
+-----------------
+También puede abrir la versión publicada en GitHub Pages (sin servidor):
+https://brown0909.github.io/utp-ambiental-aquagest-pozos/app/
+Ahí los datos viven en la pestaña y se reinician al recargar.
+
+AVISO IMPORTANTE
+----------------
+Es un proyecto universitario (UTP, Ingeniería Ambiental) con datos ficticios.
+No es un sistema en producción. El servidor local es solo para la red local:
+no tiene HTTPS, no tiene límite de intentos por IP y no pasó una revisión de
+seguridad independiente. No lo abra al internet.
+
+La lluvia ACP cubre el área del Canal; fuera de ahí la app dice «Sin cobertura
+ACP» y deja el registro manual. No se inventan estaciones ni límites.

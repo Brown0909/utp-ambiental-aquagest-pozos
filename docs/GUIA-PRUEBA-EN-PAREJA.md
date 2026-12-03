@@ -72,6 +72,13 @@ Para comprobar a mano, entre **dos personas en dos computadoras**, que AquaGest 
 
 Para una prueba extra: busquen el archivo `data/aquagest.db` en la carpeta del proyecto. Ese archivo **es** la base de datos. Los certificados PDF y las fotos de las muestras se guardan aparte, en la carpeta `data/archivos/`; **para un respaldo copien las dos cosas** (el archivo y la carpeta). **Nada de `data/` se sube a GitHub** (está en `.gitignore`).
 
+## Paso 6 — Comprobar lo nuevo entre dos personas (3 minutos)
+
+1. **Persona B (Técnico):** abre `AG-2026-081` y agrega una nota. **Persona A** recarga la misma muestra en su computadora: la nota debe aparecer con el nombre de B y la hora.
+2. **Persona B:** entra a `PZ-018`, cambia el material de la última capa y guarda una versión nueva. **Persona A** recarga el pozo: debe ver la versión vigente y la anterior en «Versiones anteriores».
+3. **Persona A (Administrador):** abre el panel y aplica un rango de dos días. **Persona B** recarga el panel: cada quien ve su propio rango (el filtro es de la pantalla, no del servidor), pero los conteos salen de los mismos datos.
+4. **Las dos:** recarguen y comprueben que la nota y la versión nueva siguen ahí. Eso confirma que se guardaron en la base y no solo en la pestaña.
+
 ## Si algo no funciona
 
 | Qué pasa | Qué hacer |

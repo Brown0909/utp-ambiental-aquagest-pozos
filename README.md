@@ -29,10 +29,14 @@ contexto de lluvia (pronóstico vs. precipitación observada) y trazabilidad del
 Las 27 láminas del prototipo son **17 pantallas** (escritorio + celular) y todas se pueden usar: entrar con un rol,
 registrar pozos y muestras, enviar y recibir en laboratorio, cargar resultados con certificado, evaluar contra la
 norma, confirmar la revisión técnica, ver el mapa, filtrar el historial y descargar PDF/Excel.
+La entrega del **30-nov-2026** agregó: **notas de bitácora** por muestra, **estratigrafía versionada** por pozo,
+**lluvia medida de AQUARIUS ACP** por importación de CSV, **borradores y duplicado** de muestras, **búsqueda, orden,
+paginación y exportación de lo seleccionado** en el historial, **rango de fechas en el panel**, **buscador global**,
+**mapa con puntos agrupados** y mejoras de accesibilidad (saltar al contenido, resumen de errores, secciones plegables).
 Usuarios de demostración (clave `Aqua2026!`): `carlos.chen@` (Técnico), `ana.rodriguez@` (Laboratorio),
-`maria.castillo@` (Administrador), todos `@miambiente.gob.pa`. **En ese link no hay base de datos:** lo que se escribe vive
-en la pestaña y se reinicia al recargar (para guardar datos, vea «Servidor con base de datos» más abajo).
-Pruebas: `npm test` (pruebas automáticas del núcleo de reglas y del servidor).
+`maria.castillo@` (Administrador), todos `@miambiente.gob.pa`. **En ese enlace la app corre en modo demostración:** lo que
+se escribe vive en la pestaña y se reinicia al recargar (para guardar datos, vea «Servidor con base de datos» más abajo).
+Pruebas: `npm test` (**231 pruebas automáticas** del núcleo de reglas, la lluvia ACP y el servidor).
 
 ## Servidor con base de datos
 
@@ -63,6 +67,7 @@ npm start
 |---|---|
 | [`AquaGest_Pozos_Prototipo_Figma.pdf`](./AquaGest_Pozos_Prototipo_Figma.pdf) | Exportación de las 27 pantallas del prototipo de Figma (AquaGest + Pozos), incluyendo roles institucionales, cadena de custodia y evaluación normativa |
 | [`Integracion_AquaGest_Pozos.pdf`](./Integracion_AquaGest_Pozos.pdf) | Propuesta conceptual de la integración: flujo de información (técnico → registro → laboratorio → historial), fuente del contexto de lluvia, y cómo se ven las pantallas. Es la base que se usó para instruir al agente de diseño en Figma. |
+| [`docs/INFORME-ENTREGA-2026-11-30.md`](./docs/INFORME-ENTREGA-2026-11-30.md) | Informe de la entrega del 30-nov-2026: qué se agregó, cómo se verificó, límites de AQUARIUS ACP y conteo real de pruebas. |
 
 ## Archivo de Figma (fuente editable)
 
@@ -81,4 +86,6 @@ npm start
 Es una **demostración universitaria con datos ficticios**: no hay datos de campo reales; en GitHub Pages la
 aplicación (`docs/app/`) simula el flujo completo en el navegador, y con `npm start` lo guarda en un servidor local (ver arriba). El dictamen Cumple/No cumple solo aparece
 tras una revisión técnica humana confirmada, y los límites normativos sin verificar se muestran como
-«Límite no cargado». Metodología: SDD — ver `spec/` (constitución, spec 001 y spec 002).
+«Límite no cargado». La lluvia ACP se importa de un CSV público y solo cubre el área del Canal; fuera de esa
+cobertura la app lo dice y deja el registro manual. Metodología: SDD — ver `spec/` (constitución y specs 001, 002,
+004, 005, 006, 007 y 008).

@@ -10,6 +10,7 @@ import { PERIODOS_LLUVIA } from './seed.js';
 export const CLASIFICACIONES = ['referencia', 'seguimiento'];
 export const MAX_DIAS_ATRAS = 30;
 export const MAX_FOTO = 5 * 1048576;
+export const MAX_NOTA = 1000;
 export const DISTANCIA_ADVERTENCIA_M = 500;
 export const RANGOS_CAMPO = {
   ph: { min: 0, max: 14, unit: '', nombre: 'pH' },
@@ -88,16 +89,43 @@ export default {
     const sol = Array.isArray(v.solicitados) ? v.solicitados : [];
     if (sol.length === 0 || sol.some((k) => !PARAMETROS_LAB[k])) errores.solicitados = 'Elija al menos un parámetro para el laboratorio.';
     if (v.foto) { const e = checkFile(v.foto, { kinds: ['jpg', 'png'], maxBytes: MAX_FOTO }); if (e) errores.foto = e; }
+    // Nota inicial opcional (RF-112): misma regla de longitud que la bitácora.
+    const notaInicial = isBlank(v.nota) ? '' : clean(v.nota);
+    if (notaInicial.length > MAX_NOTA) errores.nota = `Escriba como máximo ${MAX_NOTA} caracteres.`;
     if (hayErrores(errores)) return fallo(errores);
     const m = {
       folio: siguienteFolio(this.data.muestras, ahora.getFullYear()), puntoId: punto.id, tipoAgua: v.tipoAgua, objetivo: v.objetivo, clasificacion: v.clasificacion,
       referenciaFolio: v.clasificacion === 'seguimiento' ? v.referenciaFolio : null, fechaHora, tecnicoId: tec.id, gps, lluvia, campo, solicitados: [...sol],
       foto: v.foto ? { nombre: v.foto.name, tipo: v.foto.type ?? null, tamano: v.foto.size, url: v.foto.url ?? null } : null,
+      notas: notaInicial ? [{ id: 'N-1', texto: notaInicial, autorId: this.usuario.id, fecha: this.ahoraIso() }] : [],
       custodia: { envio: null, recepcion: null }, resultados: null, revision: null, conversion: null, creadaEn: this.ahoraIso(), creadaPorId: this.usuario.id,
     };
     this.data.muestras.push(m);
     this.notificar();
     return exito(m, { advertencias });
+  },
+
+  /**
+   * RF-112 a RF-116: bitácora SOLO de agregar. Una nota guardada no se edita ni se borra.
+   * El Técnico y el Administrador escriben; el Laboratorio solo lee.
+   */
+  agregarNota(folio, v) {
+    const sinPermiso = this.exigir('registrar_puntos_muestras');
+    if (sinPermiso) return sinPermiso;
+    const m = this.muestraPorFolio(folio);
+    if (!m) return fallo({ _form: 'La muestra no existe.' });
+    const errores = validate(v, { texto: [required, (x) => textLength(x, { max: MAX_NOTA })] });
+    if (hayErrores(errores)) return fallo(errores);
+    if (!Array.isArray(m.notas)) m.notas = [];
+    const nota = { id: `N-${m.notas.length + 1}`, texto: clean(v.texto), autorId: this.usuario.id, fecha: this.ahoraIso() };
+    m.notas.push(nota);
+    this.notificar();
+    return exito(nota);
+  },
+
+  /** Notas de una muestra, en el orden en que se agregaron (nunca se reordenan ni se borran). */
+  notasDe(m) {
+    return Array.isArray(m?.notas) ? [...m.notas] : [];
   },
 
   muestraPorFolio(folio) {

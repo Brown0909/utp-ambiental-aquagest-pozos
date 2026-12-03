@@ -1,9 +1,12 @@
 // Consultas de solo lectura: panel, mapa, historial y cronología (RF-25, 61, 63 a 65).
 import { etapaDe, ETAPAS } from './store-flujo.js';
 import { minutesBetween } from './dates.js';
+import { dateField } from './validators.js';
 
 export const VENTANA_PANEL_DIAS = 30;
 export const HORAS_RECIENTE = 72;
+export const ORDENES_HISTORIAL = ['fecha_desc', 'fecha_asc', 'folio_asc', 'folio_desc', 'pozo_asc'];
+const normalizar = (s) => String(s ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
 export default {
   /** Color del punto en el mapa según su última muestra (RF-63). */
@@ -26,9 +29,20 @@ export default {
       && (!estado || x.estado === estado) && (!desde || (x.muestra && x.muestra.fechaHora.slice(0, 10) >= desde)));
   },
 
-  /** RF-65: panel con las muestras de los últimos 30 días (decisión D11: ventana móvil, no mes calendario). */
-  kpis() {
-    const ms = this.data.muestras.filter((m) => { const t = minutesBetween(m.fechaHora, this.ahoraIso()); return t >= 0 && t <= VENTANA_PANEL_DIAS * 1440; });
+  /** RF-65 y RF-165: panel con los últimos 30 días o con el rango de fechas elegido (inclusive). */
+  kpis({ desde = '', hasta = '' } = {}) {
+    const errores = {};
+    if (desde && dateField(desde)) errores.desde = 'Escriba un día real (dd/mm/aaaa).';
+    if (hasta && dateField(hasta)) errores.hasta = 'Escriba un día real (dd/mm/aaaa).';
+    if (desde && hasta && desde > hasta) errores.hasta = 'La fecha «hasta» no puede ser anterior a «desde».';
+    if (Object.keys(errores).length) return { errores, total: 0, revisadas: 0, cumplen: 0, noCumplen: 0, sinCriterio: 0, pendientesLab: 0, pendientesRevision: 0, distribucion: [] };
+    const conRango = Boolean(desde || hasta);
+    const ms = this.data.muestras.filter((m) => {
+      const dia = m.fechaHora.slice(0, 10);
+      if (conRango) return (!desde || dia >= desde) && (!hasta || dia <= hasta);
+      const t = minutesBetween(m.fechaHora, this.ahoraIso());
+      return t >= 0 && t <= VENTANA_PANEL_DIAS * 1440;
+    });
     const dict = (d) => ms.filter((m) => m.revision?.dictamen === d).length;
     const pendientesLab = ms.filter((m) => ['Registrada', 'Enviada', 'Recibida en laboratorio'].includes(etapaDe(m))).length;
     const pendientesRevision = ms.filter((m) => etapaDe(m) === 'Pendiente de revisión técnica').length;
@@ -39,7 +53,7 @@ export default {
     const pct = (n) => (total ? Math.round((n / total) * 1000) / 10 : 0);
     const pendientes = pendientesLab + pendientesRevision;
     return {
-      total, revisadas: cumplen + noCumplen + sinCriterio, cumplen, noCumplen, sinCriterio, pendientesLab, pendientesRevision,
+      errores: {}, total, revisadas: cumplen + noCumplen + sinCriterio, cumplen, noCumplen, sinCriterio, pendientesLab, pendientesRevision,
       distribucion: [
         { clave: 'cumple', etiqueta: 'Cumplen', n: cumplen, pct: pct(cumplen) },
         { clave: 'no_cumple', etiqueta: 'No cumplen', n: noCumplen, pct: pct(noCumplen) },
@@ -53,13 +67,32 @@ export default {
     return [...this.data.muestras].sort((a, b) => b.fechaHora.localeCompare(a.fechaHora)).slice(0, n);
   },
 
-  /** RF-61: filtros del historial. Un rango invertido devuelve error y ninguna muestra. */
-  historial({ tipoAgua = '', puntoId = '', desde = '', hasta = '', estado = '' } = {}) {
+  /** RF-61 y RF-160: filtros, búsqueda de texto y orden del historial. Un rango invertido devuelve error. */
+  historial({ tipoAgua = '', puntoId = '', desde = '', hasta = '', estado = '', texto = '', orden = 'fecha_desc', dictamen = '', grupo = '' } = {}) {
+    const erroresFecha = {};
+    if (desde && dateField(desde)) erroresFecha.desde = 'Escriba un día real (dd/mm/aaaa).';
+    if (hasta && dateField(hasta)) erroresFecha.hasta = 'Escriba un día real (dd/mm/aaaa).';
+    if (Object.keys(erroresFecha).length) return { errores: erroresFecha, muestras: [] };
     if (desde && hasta && desde > hasta) return { errores: { hasta: 'La fecha «hasta» no puede ser anterior a «desde».' }, muestras: [] };
+    const buscar = normalizar(texto).trim();
     const muestras = this.data.muestras.filter((m) => {
       const dia = m.fechaHora.slice(0, 10);
-      return (!tipoAgua || m.tipoAgua === tipoAgua) && (!puntoId || m.puntoId === puntoId) && (!desde || dia >= desde) && (!hasta || dia <= hasta) && (!estado || etapaDe(m) === estado);
-    }).sort((a, b) => b.fechaHora.localeCompare(a.fechaHora));
+      if (!((!tipoAgua || m.tipoAgua === tipoAgua) && (!puntoId || m.puntoId === puntoId) && (!desde || dia >= desde) && (!hasta || dia <= hasta) && (!estado || etapaDe(m) === estado))) return false;
+      if (dictamen && m.revision?.dictamen !== dictamen) return false;
+      if (grupo === 'laboratorio' && !['Registrada', 'Enviada', 'Recibida en laboratorio'].includes(etapaDe(m))) return false;
+      if (!buscar) return true;
+      const p = this.puntoPorId(m.puntoId);
+      const heno = normalizar([m.folio, m.puntoId, p?.nombre, p?.comunidad, m.tipoAgua, m.objetivo].join(' '));
+      return heno.includes(buscar);
+    });
+    const comparadores = {
+      fecha_desc: (a, b) => b.fechaHora.localeCompare(a.fechaHora) || b.folio.localeCompare(a.folio),
+      fecha_asc: (a, b) => a.fechaHora.localeCompare(b.fechaHora) || a.folio.localeCompare(b.folio),
+      folio_asc: (a, b) => a.folio.localeCompare(b.folio),
+      folio_desc: (a, b) => b.folio.localeCompare(a.folio),
+      pozo_asc: (a, b) => a.puntoId.localeCompare(b.puntoId) || b.fechaHora.localeCompare(a.fechaHora),
+    };
+    muestras.sort(comparadores[orden] ?? comparadores.fecha_desc);
     return { errores: {}, muestras };
   },
 

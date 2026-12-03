@@ -10,11 +10,11 @@ const ESPERA_ESCRITURA_MS = 15000;
 const ESPERA_SALUD_MS = 3000;
 const ESPERA_SUBIDA_MS = 60000;   // un certificado puede pesar hasta 10 MB
 
-/** Las 16 escrituras que viajan al servidor (la lista blanca del servidor es la misma; allí se vuelve a comprobar). */
+/** Las 20 escrituras que viajan al servidor (la lista blanca del servidor es la misma; allí se vuelve a comprobar). */
 export const ACCIONES_REMOTAS = [
   'solicitarCuenta', 'solicitarRecuperacion', 'restablecer', 'resolverSolicitud', 'invitarUsuario', 'cambiarRol', 'cambiarEstado',
-  'crearPunto', 'editarPunto', 'crearMuestra', 'registrarEnvio', 'confirmarRecepcion', 'guardarResultados', 'documentarConversion',
-  'confirmarRevision', 'importarHistorico',
+  'crearPunto', 'editarPunto', 'crearMuestra', 'agregarNota', 'guardarEstratigrafia', 'asignarEstacionAcp', 'importarLluviaAcp',
+  'registrarEnvio', 'confirmarRecepcion', 'guardarResultados', 'documentarConversion', 'confirmarRevision', 'importarHistorico',
 ];
 
 const datosVacios = () => ({

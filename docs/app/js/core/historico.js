@@ -3,6 +3,7 @@
 // marcan como tales (4) y no se inventa nada (9): si faltan datos, se dice «sin dato» y no se calcula.
 import { clean, isBlank, parseNumber, number, textLength } from './validators.js';
 import { FORMAS_NITRATO } from './units.js';
+import { clasificarFuente } from './aquarius.js';
 
 export const PERIODO_MIN = '1990-01';
 export const MAX_FILAS_CSV = 1000;
@@ -110,13 +111,18 @@ export function serieMensual({ registros = [], muestras = [], forma = null } = {
   for (const o of obs) if (o.forma === elegida) mes(o.periodo).nit.push(o.valor);
   for (const r of registros) {
     const m = mes(r.periodo);
-    if (r.lluviaMm !== null && r.lluviaMm !== undefined) m.lluviaMm = r.lluviaMm;
+    if (r.lluviaMm !== null && r.lluviaMm !== undefined) {
+      m.lluviaMm = r.lluviaMm;
+      m.lluviaFuente = r.fuente ?? '';
+      m.lluviaOrigen = clasificarFuente(r.fuente);
+    }
     if (r.caudalLs !== null && r.caudalLs !== undefined) m.caudalLs = r.caudalLs;
     if (r.origen === 'ejemplo') m.ejemplo = true;
   }
   const meses = [...porMes.values()].sort((a, b) => a.periodo.localeCompare(b.periodo)).map((m) => ({
     periodo: m.periodo, nNitrato: m.nit.length, nitrato: m.nit.length ? redondear(m.nit.reduce((s, x) => s + x, 0) / m.nit.length) : null,
-    lluviaMm: m.lluviaMm, caudalLs: m.caudalLs, ejemplo: m.ejemplo,
+    lluviaMm: m.lluviaMm, lluviaFuente: m.lluviaFuente ?? '', lluviaOrigen: m.lluviaOrigen ?? null,
+    caudalLs: m.caudalLs, ejemplo: m.ejemplo,
   })).filter((m) => m.nitrato !== null || m.lluviaMm !== null || m.caudalLs !== null);
   return { forma: elegida, formas, excluidos: obs.filter((o) => o.forma !== elegida).length, meses };
 }
@@ -132,7 +138,8 @@ export function resumenAnual(meses) {
   const media = (xs) => (xs.length ? redondear(xs.reduce((s, x) => s + x, 0) / xs.length) : null);
   return [...porAnio.entries()].sort((a, b) => b[0].localeCompare(a[0])).map(([anio, ms]) => {
     const nit = ms.filter((m) => m.nitrato !== null).map((m) => m.nitrato);
-    const llu = ms.filter((m) => m.lluviaMm !== null).map((m) => m.lluviaMm);
+    // El mes en curso («Parcial») no entra en el acumulado anual (RF-148).
+    const llu = ms.filter((m) => m.lluviaMm !== null && !m.lluviaParcial).map((m) => m.lluviaMm);
     const cau = ms.filter((m) => m.caudalLs !== null).map((m) => m.caudalLs);
     return {
       anio, mesesConDato: ms.length, nitratoMedio: media(nit), nitratoMax: nit.length ? Math.max(...nit) : null,
@@ -143,15 +150,18 @@ export function resumenAnual(meses) {
 
 /** Correlación de Pearson entre lluvia mensual y nitrato mensual. Solo con suficientes pares; es orientativa. */
 export function correlacionLluviaNitrato(meses) {
-  const pares = meses.filter((m) => m.lluviaMm !== null && m.nitrato !== null);
+  // Solo meses completos: el mes en curso («Parcial») se excluye (RF-148 y RF-150).
+  const pares = meses.filter((m) => m.lluviaMm !== null && !m.lluviaParcial && m.nitrato !== null);
   const n = pares.length;
-  if (n < MIN_PARES_CORRELACION) return { n, r: null, motivo: `Se necesitan al menos ${MIN_PARES_CORRELACION} meses con lluvia y nitrato (hay ${n}).` };
+  const fuentes = [...new Set(pares.map((m) => m.lluviaOrigen ?? 'manual'))].sort();
+  const mezclaFuentes = fuentes.length > 1;
+  if (n < MIN_PARES_CORRELACION) return { n, r: null, fuentes, mezclaFuentes, motivo: `Se necesitan al menos ${MIN_PARES_CORRELACION} meses completos con lluvia y nitrato (hay ${n}).` };
   const mx = pares.reduce((s, p) => s + p.lluviaMm, 0) / n;
   const my = pares.reduce((s, p) => s + p.nitrato, 0) / n;
   let sxy = 0; let sxx = 0; let syy = 0;
   for (const p of pares) { sxy += (p.lluviaMm - mx) * (p.nitrato - my); sxx += (p.lluviaMm - mx) ** 2; syy += (p.nitrato - my) ** 2; }
-  if (sxx === 0 || syy === 0) return { n, r: null, motivo: 'Todos los valores son iguales: no hay variación para comparar.' };
-  return { n, r: redondear(sxy / Math.sqrt(sxx * syy)), motivo: null };
+  if (sxx === 0 || syy === 0) return { n, r: null, fuentes, mezclaFuentes, motivo: 'Todos los valores son iguales: no hay variación para comparar.' };
+  return { n, r: redondear(sxy / Math.sqrt(sxx * syy)), fuentes, mezclaFuentes, motivo: null };
 }
 
 /** Cada seguimiento frente a su referencia: cambio de nitrato y lluvia registrada. No dice si cumple la norma. */

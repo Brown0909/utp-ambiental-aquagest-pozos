@@ -18,19 +18,28 @@ export function construirSeed(ahora = new Date()) {
     { id: 'U3', nombre: 'María Castillo', correo: 'maria.castillo@miambiente.gob.pa', rol: 'Administrador', estado: 'Activo', password: CLAVE_DEMO },
     { id: 'U4', nombre: 'Luis Mendoza', correo: 'luis.mendoza@miambiente.gob.pa', rol: 'Técnico', estado: 'Inactivo', password: CLAVE_DEMO },
   ];
+  // El perfil de PZ-018 es de EJEMPLO (ficticio), para mostrar la columna y la tabla sin inventar datos de campo.
+  const perfilEjemplo = (capas) => ({ versiones: [{ id: 'E-1', numero: 1, fecha: hace(80 * H), autorId: 'U1', capas }] });
   const puntos = [
-    { id: 'PZ-018', tipo: 'Pozo', nombre: 'Pozo Alajuela Norte', comunidad: 'Alajuela', profundidad: 9.0, caudal: 1.4, lat: 9.0333, lng: -79.5333, creadoEn: hace(90 * H) },
-    { id: 'PT-001', tipo: 'Punto', nombre: 'Río Chagres - Estación Alajuela', comunidad: 'Alajuela', profundidad: null, lat: 9.12, lng: -79.62, creadoEn: hace(300 * H) },
-    { id: 'PT-002', tipo: 'Punto', nombre: 'Planta Potabilizadora Chilibre', comunidad: 'Chilibre', profundidad: null, lat: 9.15, lng: -79.61, creadoEn: hace(300 * H) },
-    { id: 'PT-004', tipo: 'Punto', nombre: 'Río Cabra', comunidad: 'Pacora', profundidad: null, lat: 9.1, lng: -79.3, creadoEn: hace(300 * H) },
-    { id: 'PZ-019', tipo: 'Pozo', nombre: 'Pozo Comunitario Alto Boquete', comunidad: 'Boquete', profundidad: 14.0, caudal: 0.9, lat: 8.7799, lng: -82.4418, creadoEn: hace(200 * H) },
-    { id: 'PT-003', tipo: 'Punto', nombre: 'Salida Residual - Zona Libre Colón', comunidad: 'Colón', profundidad: null, lat: 9.3547, lng: -79.9, creadoEn: hace(300 * H) },
-    { id: 'PT-005', tipo: 'Punto', nombre: 'Acueducto Rural Cerro Punta', comunidad: 'Cerro Punta', profundidad: null, lat: 8.8467, lng: -82.5667, creadoEn: hace(200 * H) },
+    { id: 'PZ-018', tipo: 'Pozo', nombre: 'Pozo Alajuela Norte', comunidad: 'Alajuela', profundidad: 9.0, caudal: 1.4, lat: 9.0333, lng: -79.5333, creadoEn: hace(90 * H), creadoPorId: 'U1',
+      // Asignación de ejemplo (ficticia) para mostrar la tarjeta AQUARIUS; la serie diaria se importa con el CSV real.
+      estacionAcp: { codigo: 'FAA', nombre: 'Estación ACP FAA', lat: 8.978435, lng: -79.547244, distanciaKm: 6.3, advertencia: false, asignadoEn: hace(80 * H), asignadoPorId: 'U1' },
+      estratigrafia: perfilEjemplo([
+        { desde: 0, hasta: 2, material: 'Arena limosa', descripcion: 'Capa superficial de ejemplo, sin valor de campo.', color: '#c9a66b', fuente: 'Perfil de ejemplo (ficticio)' },
+        { desde: 2, hasta: 5, material: 'Arcilla', descripcion: 'Capa arcillosa de ejemplo, sin valor de campo.', color: '#9b7653', fuente: 'Perfil de ejemplo (ficticio)' },
+        { desde: 5, hasta: 9, material: 'Grava', descripcion: 'Capa de grava de ejemplo, sin valor de campo.', color: '#8a8f98', fuente: 'Perfil de ejemplo (ficticio)' },
+      ]) },
+    { id: 'PT-001', tipo: 'Punto', nombre: 'Río Chagres - Estación Alajuela', comunidad: 'Alajuela', profundidad: null, lat: 9.12, lng: -79.62, creadoEn: hace(300 * H), creadoPorId: 'U1', estratigrafia: { versiones: [] } },
+    { id: 'PT-002', tipo: 'Punto', nombre: 'Planta Potabilizadora Chilibre', comunidad: 'Chilibre', profundidad: null, lat: 9.15, lng: -79.61, creadoEn: hace(300 * H), creadoPorId: 'U1', estratigrafia: { versiones: [] } },
+    { id: 'PT-004', tipo: 'Punto', nombre: 'Río Cabra', comunidad: 'Pacora', profundidad: null, lat: 9.1, lng: -79.3, creadoEn: hace(300 * H), creadoPorId: 'U1', estratigrafia: { versiones: [] } },
+    { id: 'PZ-019', tipo: 'Pozo', nombre: 'Pozo Comunitario Alto Boquete', comunidad: 'Boquete', profundidad: 14.0, caudal: 0.9, lat: 8.7799, lng: -82.4418, creadoEn: hace(200 * H), creadoPorId: 'U1', estratigrafia: { versiones: [] } },
+    { id: 'PT-003', tipo: 'Punto', nombre: 'Salida Residual - Zona Libre Colón', comunidad: 'Colón', profundidad: null, lat: 9.3547, lng: -79.9, creadoEn: hace(300 * H), creadoPorId: 'U1', estratigrafia: { versiones: [] } },
+    { id: 'PT-005', tipo: 'Punto', nombre: 'Acueducto Rural Cerro Punta', comunidad: 'Cerro Punta', profundidad: null, lat: 8.8467, lng: -82.5667, creadoEn: hace(200 * H), creadoPorId: 'U1', estratigrafia: { versiones: [] } },
   ];
   const base = (folio, puntoId, tipoAgua, objetivo, minAtras, extra = {}) => ({
     folio, puntoId, tipoAgua, objetivo, clasificacion: 'referencia', referenciaFolio: null, fechaHora: hace(minAtras), tecnicoId: 'U1',
     gps: null, lluvia: null, campo: { ph: null, temperatura: null, oxigeno: null, turbidez: null, conductividad: null },
-    solicitados: todos, foto: null, custodia: { envio: null, recepcion: null }, resultados: null, revision: null, conversion: null, ...extra,
+    solicitados: todos, foto: null, notas: [], custodia: { envio: null, recepcion: null }, resultados: null, revision: null, conversion: null, ...extra,
   });
   const envio = (min, destino = LABORATORIOS[0]) => ({ fechaHora: hace(min), responsableId: 'U1', origen: null, destino });
   const recep = (min) => ({ fechaHora: hace(min), responsableId: 'U2', laboratorio: LABORATORIOS[0], condicion: CONDICION_OK, incidencias: '' });
@@ -55,8 +64,13 @@ export function construirSeed(ahora = new Date()) {
   muestras.push(
     // Pozo PZ-018: una referencia y un seguimiento, ambos con resultados recibidos y SIN revisión confirmada (como en el diseño)
     base('AG-2026-080', 'PZ-018', 'Subterránea/Pozo', 'Solo monitoreo', 50 * H, { campo: campoPozo(7.3, 26, 6.9, 3.8, 145),
+      notas: [{ id: 'N-1', texto: 'Pozo con bomba manual: la muestra se tomó antes de encender la bomba. Nota de ejemplo (ficticia).', autorId: 'U1', fecha: hace(50 * H - 10) }],
       custodia: { envio: envio(50 * H - 180), recepcion: recep(50 * H - 360) }, resultados: resu(50 * H - 700, vals(3.9, 'NO3-N', 410, 0, 0)) }),
     base('AG-2026-081', 'PZ-018', 'Subterránea/Pozo', 'Solo monitoreo', 10 * H, { clasificacion: 'seguimiento', referenciaFolio: 'AG-2026-080',
+      notas: [
+        { id: 'N-1', texto: 'Seguimiento posterior a lluvia. El agua salió algo turbia al inicio; se dejó correr antes de llenar el frasco. Nota de ejemplo (ficticia).', autorId: 'U1', fecha: hace(10 * H - 10) },
+        { id: 'N-2', texto: 'Se guardó la foto de campo y se rotuló el frasco con el folio. Nota de ejemplo (ficticia).', autorId: 'U1', fecha: hace(10 * H - 5) },
+      ],
       campo: campoPozo(7.4, 26.5, 6.8, 4.2, 150), custodia: { envio: envio(9 * H), recepcion: recep(7 * H) }, resultados: resu(5 * H, vals(4.8, 'NO3-N', 420, 0, 0)) }),
     // Pendiente de laboratorio (registrada, sin envío)
     base('AG-2026-002', 'PT-002', 'Agua potable', 'Consumo humano', 3 * H, { campo: { ph: 7.0, temperatura: 25, oxigeno: 6.4, turbidez: 0.9, conductividad: 300 } }),

@@ -20,6 +20,20 @@ export function isRealTime(s) {
   return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s ?? ''));
 }
 
+/**
+ * B3/RF-127: la persona escribe «dd/mm/aaaa» y el valor interno sigue en ISO («AAAA-MM-DD»).
+ * También acepta ISO (por compatibilidad). Devuelve '' si está vacío y null si la fecha no existe.
+ */
+export function parseDateText(s) {
+  const t = String(s ?? '').trim();
+  if (!t) return '';
+  if (isRealDate(t)) return t;
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t);
+  if (!m) return null;
+  const iso = `${m[3]}-${pad(m[2])}-${pad(m[1])}`;
+  return isRealDate(iso) ? iso : null;
+}
+
 export const combine = (dateStr, timeStr) => `${dateStr}T${timeStr}`;
 
 /** 'AAAA-MM-DDTHH:mm' -> Date, o null si no es un instante real. */

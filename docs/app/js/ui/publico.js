@@ -3,7 +3,7 @@ import { html } from './dom.js';
 import { logo, icono as svg } from './icons.js';
 
 export function marcoPublico(derecha) {
-  return html`<div class="acceso">
+  return html`<main class="acceso" id="principal" tabindex="-1">
     <section class="acceso-hero">
       <a class="marca" href="#/acceso" style="padding:0">${logo()}<span><b>AquaGest</b><small>PANAMÁ</small></span></a>
       <div><h1>Preservando el Recurso Hídrico de Nuestro País</h1>
@@ -12,7 +12,7 @@ export function marcoPublico(derecha) {
     </section>
     <section class="acceso-form"><div class="caja">${derecha}</div>
       <p class="acceso-pie">Uso exclusivo para personal autorizado del Ministerio de Ambiente de la República de Panamá. Esta es una demostración: no hay datos reales.</p></section>
-  </div>`;
+  </main>`;
 }
 
 /** Entrada con ícono a la izquierda (acceso y recuperación). */

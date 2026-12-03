@@ -83,6 +83,18 @@ Prueba que el sistema defiende sus reglas (son parte de lo que queremos comproba
 - Crea un pozo con latitud `45`: debe decir que está **fuera de Panamá**.
 - Entra con una contraseña equivocada: debe decir «Correo o contraseña incorrectos». Con 5 fallos seguidos, **bloquea por un minuto**.
 
+## Paso 7 — Probar las novedades del 30 de noviembre (5 minutos)
+
+1. **Notas.** Entra como **Técnico** → «Historial y reportes» → abre `AG-2026-081`. Abajo verás dos notas de ejemplo. Escribe una nota corta y envíala: debe aparecer con tu nombre y la fecha, y **no debe haber botón para borrarla**.
+2. **Estratigrafía.** Ve a «Puntos y pozos» → `PZ-018`. Debe verse la columna de capas y la tabla. Abre «Registrar nueva versión», cambia el material de la última capa y guarda: debe decir «Versión vigente 2» y conservar la versión 1 en «Versiones anteriores». Prueba a poner dos capas solapadas: debe rechazarlo y explicar el solape.
+3. **Borrador.** Empieza una muestra, elige el pozo `PZ-018` y escribe un pH. Recarga la página: debe aparecer «Borrador recuperado» con lo que escribiste. Pulsa «Descartar borrador»: el formulario debe quedar vacío.
+4. **Duplicar.** En el detalle de `PZ-018`, pulsa «Duplicar última muestra»: debe abrir una muestra nueva con el mismo punto, tipo, objetivo y parámetros, pero **sin** folio, fecha ni resultados.
+5. **Buscar y exportar.** En «Historial y reportes», escribe `alajuela` en el buscador (sin tilde) y ordena por folio. Marca dos muestras con las casillas y descarga el PDF: deben salir solo esas dos.
+6. **Panel por fechas.** En el panel, elige un rango de dos días y pulsa «Aplicar rango». Los números deben cambiar; al pulsar un indicador debe abrir el historial ya filtrado.
+7. **Lluvia ACP (necesita internet).** En `PZ-018`, la estación sugerida es `FAA`. Pulsa «Descargar CSV de AQUARIUS», elige un mes completo en el portal, descarga el archivo y súbelo con «Subir el CSV descargado». Debe decir cuántos días importó y mostrar el mes con la fuente «AQUARIUS ACP · FAA». Si abres `PZ-019` (Chiriquí), debe decir **«Sin cobertura ACP»**.
+
+> La lluvia ACP solo cubre el área del Canal. Fuera de ahí, la app no inventa una estación: deja el histórico manual y lo indica.
+
 ## Si algo no funciona
 
 | Pasa esto | Haz esto |

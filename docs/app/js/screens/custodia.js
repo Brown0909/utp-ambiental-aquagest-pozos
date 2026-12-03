@@ -1,6 +1,6 @@
 // Láminas 8 y 18 — Recepción y traslado: cadena de custodia desde campo hasta laboratorio (RF-40 a RF-47).
 import { html, montar } from '../ui/dom.js';
-import { entrada, selector } from '../ui/forms.js';
+import { entrada, entradaFecha, selector, leer } from '../ui/forms.js';
 import { icono } from '../ui/icons.js';
 import { qrDeFolio } from '../ui/qr.js';
 import { coordTexto, profundidadTexto, insigniaEtapa, enlaceMuestra } from '../ui/formato.js';
@@ -53,7 +53,7 @@ export default function custodia(ctx) {
       <form id="filtros" role="search" novalidate class="apilado" style="margin-top:12px">
         ${entrada('texto', 'Buscar folio o pozo', { valor: filtros.texto, auto: 'off', placeholder: 'AG-2026-081 o PZ-018' })}
         ${selector('estado', 'Estado de traslado', ETAPAS, { valor: filtros.estado, vacio: 'Todos' })}
-        <div class="rejilla rejilla-2">${entrada('desde', 'Desde', { tipo: 'date', valor: filtros.desde })}${entrada('hasta', 'Hasta', { tipo: 'date', valor: filtros.hasta })}</div></form>
+        <div class="rejilla rejilla-2">${entradaFecha('desde', 'Desde', { valor: filtros.desde })}${entradaFecha('hasta', 'Hasta', { valor: filtros.hasta })}</div></form>
       <div id="lista"></div></section>
     <section class="tarjeta" style="margin:0" id="detalle">${detalle()}</section></div>`;
 
@@ -65,7 +65,7 @@ export default function custodia(ctx) {
       const form = raiz.querySelector('#filtros');
       const zona = raiz.querySelector('#lista');
       const pintar = () => montar(zona, lista());
-      const leerF = () => { Object.assign(filtros, { texto: form.texto.value, estado: form.estado.value, desde: form.desde.value, hasta: form.hasta.value }); pintar(); };
+      const leerF = () => { const v = leer(form); Object.assign(filtros, { texto: v.texto, estado: v.estado, desde: v.desde, hasta: v.hasta }); pintar(); };
       form.addEventListener('submit', (e) => e.preventDefault());
       form.addEventListener('input', leerF);
       form.addEventListener('change', leerF);
